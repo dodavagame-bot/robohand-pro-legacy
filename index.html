@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>RoboHand Pro Legacy</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0a0a0a;color:#fff}
+header{padding:22px;border-bottom:3px solid #e10600;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{margin:0;font-size:34px;letter-spacing:1px}h1 span{color:#e10600}.sub{color:#bbb}
+main{max-width:1100px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:#151515;border:1px solid #333;border-radius:14px;padding:18px}
+label{display:block;margin:14px 0 6px;color:#ddd}input[type=range]{width:100%;accent-color:#e10600}
+select,button{background:#222;color:#fff;border:1px solid #555;border-radius:9px;padding:11px 14px;font-size:16px;cursor:pointer}
+button.red{background:#e10600;border-color:#e10600;font-weight:bold}button.on{border-color:#e10600;color:#ff5a4d}
+.big{font-size:30px;font-weight:bold}.red{color:#ff3b2f}.muted{color:#aaa;line-height:1.5}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:9px;text-align:left}
+svg{width:100%;height:auto;background:#0d0d0d;border:1px solid #333;border-radius:12px}
+footer{text-align:center;color:#888;padding:22px}.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+pre{background:#000;border:1px solid #333;padding:14px;overflow:auto;border-radius:10px;color:#9f9}
+</style></head>
+<body><header><div><h1>RoboHand <span>Pro Legacy</span></h1><div class="sub">Advanced robot hand — printable parts and servo torque</div></div><div class="red"><b>LEGACY</b></div></header>
+<main><section class="card"><h2>Servo torque calculator</h2>
+<label>Finger length <b id="flV"></b> cm</label><input id="fl" type="range" min="5" max="16" value="10">
+<label>Load at fingertip <b id="ldV"></b> g</label><input id="ld" type="range" min="50" max="1500" value="400" step="50">
+<label>Safety factor <b id="sfV"></b>x</label><input id="sf" type="range" min="1" max="3" value="2" step="0.5">
+<p class="big" id="torque"></p><p class="muted" id="servoPick"></p></section>
+<section class="card"><h2>3D printable parts</h2><table>
+<tr><th>Part</th><th>Qty</th><th>Size mm</th></tr>
+<tr><td>Palm base</td><td>1</td><td>90 x 95 x 22</td></tr>
+<tr><td>Finger segment</td><td>15</td><td>18 x 14 x 24</td></tr>
+<tr><td>Fingertip</td><td>5</td><td>18 x 14 x 20</td></tr>
+<tr><td>Servo bracket</td><td>5</td><td>32 x 24 x 18</td></tr>
+<tr><td>Wrist mount</td><td>1</td><td>70 x 70 x 30</td></tr></table>
+<p class="muted">Print PLA/PETG, 4 walls, 40% infill. Holes 3.2 mm for M3 screws.</p></section>
+<section class="card"><h2>Buy list</h2><table>
+<tr><td>MG996R servo</td><td>5</td></tr><tr><td>ESP32</td><td>1</td></tr>
+<tr><td>PCA9685 driver</td><td>1</td></tr><tr><td>5V 4A supply</td><td>1</td></tr>
+<tr><td>M3 screws + fishing line</td><td>1 set</td></tr></table></section>
+<section class="card"><h2>Grip test</h2><label>Grip close <b id="grV"></b>%</label>
+<input id="gr" type="range" min="0" max="100" value="20">
+<svg viewBox="0 0 400 220"><g id="fingers" stroke="#fff" stroke-width="14" stroke-linecap="round"></g>
+<rect x="150" y="150" width="100" height="55" fill="#e10600"/></svg></section></main><footer>Built for learning. Professional legacy style.</footer>
+<script>const $=id=>document.getElementById(id);
+function upd(){['fl','ld','sf','gr'].forEach(i=>$(i+'V').textContent=$(i).value);
+const t=(+$('ld').value/1000)*(+$('fl').value)*(+$('sf').value);
+$('torque').textContent=t.toFixed(2)+' kg·cm needed';
+$('servoPick').textContent=t<2?'SG90 may work':t<9?'MG996R good pick':'Use stronger servo, 20 kg·cm+';
+const g=+$('gr').value;let s='';
+for(let i=0;i<5;i++){const x=165+i*20;s+=`<line x1="${x}" y1="150" x2="${x+(i-2)*g*0.25}" y2="${150-95+g*0.45}"/>`;}
+$('fingers').innerHTML=s;}
+document.querySelectorAll('input').forEach(i=>i.oninput=upd);upd();</script></body></html>
